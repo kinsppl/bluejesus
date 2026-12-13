@@ -928,14 +928,13 @@
 </style>
 <style id="bluejesus-branding">
 :root{--bj-navy:#080e19}
-#bj-loading{position:fixed;inset:0;z-index:10000;background:var(--bj-navy);display:grid;place-items:center;animation:bj-exit .32s ease .95s forwards}
-#bj-loading img{width:100px;height:auto;object-fit:contain;animation:bj-enter .65s cubic-bezier(.22,.61,.36,1) both}
-@keyframes bj-enter{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
-@keyframes bj-exit{to{opacity:0;visibility:hidden;pointer-events:none}}
+#bj-loading{position:fixed;inset:0;z-index:10000;background:#0a1e4a;display:grid;place-items:center;transition:opacity .32s ease;overflow:hidden}
+#bj-loading video{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#bj-loading.bj-finished{opacity:0;pointer-events:none}
 .topbar .brand-pill .bj-wordmark{display:block;width:auto;height:25px;max-width:160px;object-fit:contain}
 @media(min-width:768px){.topbar .brand-pill .bj-wordmark{height:30px;max-width:180px}}
 @media(max-width:380px){.topbar .brand-pill .bj-wordmark{height:21px;max-width:130px}}
-@media(prefers-reduced-motion:reduce){#bj-loading{animation:bj-exit .01s linear .3s forwards}#bj-loading img{animation:none}}
+@media(prefers-reduced-motion:reduce){#bj-loading{display:none;transition:none}}
 </style>
 <style id="seven-moments">
 .support-group{margin-top:16px;display:flex;flex-direction:column;gap:6px}
@@ -972,7 +971,7 @@
 </style>
 </head>
 <body>
-<div id="bj-loading" role="status" aria-label="Loading Bluejesus"><img alt="" width="100" height="78" src="data:image/webp;base64,UklGRioHAABXRUJQVlA4WAoAAAAQAAAAYwAATQAAQUxQSFoDAAARP0CQbRu6y7ZHRIw/FHCtbXMS/QNqPZtbs23WNku7CWk3Qm1g5v5l5vt/8AYi+u9QkpWweSSlQeNAfCDfQI60Wu2rjCdX2Wyv8hkj2W23k3tFrHzb0pLuAvbKbXnJuhyWtgrZK+Y6V3ItGAwrgX26gbIhxqut3qTtDdSlGgwwjtUgYwZu8DisCA2IZkUY3ABJSWRpGqeGnVjGfJi6yajHXD4padpks3vIqQtGIFsomypkKew5hog5M5zmP4qlSCBgZ/JQRNPefMbxrqPo7HiWy6A9qyLS639/D9UlZJmruJnZI5HeGLDgPZka+225kSQgGqHIZ4q0rXM7HiHkVy8C0h8oikeHTi8cqwaYN3tF+g/RMHTdGXCow9o6V9TM0R145FhwDwFadV4wRFATv2zETEkQ/RcKs3BOnpxswiz0jEYU0S+6FaqFGWZOxpTjN3hjAir4/MwUYzwKYKwN5RpMihRXPGso6prQlig24Aa1Nv+Scq8N2H/oTKsIOLknKgxpV3g4ZqgO3oHM2XUKwx0J9aPvyPjTMNWmo0io+/53yyXlLpDpiLDmfrjnV29S4T42MBWNwQVuMzasHXSV92I6Y2nWZ//dud/1pYjzn3PtKKCMHn3+m7kbQ51WqWXZZhibX8OSwEVIQ2O5vByyttE/2MWmm+1Ly6kjlw5rg0invcJ4BlgUyBl2v1vIdm1sxqVg5tenCN7YD+N9McS9kOgLv7NiM9B4Ph9x2TvDHmRo2J4k91x4BXhxVw3YAlBDeCFuYOGMDPjshLx9Jq4YJ/SK9FBS1M+2IcAJkeYCKg9ETYAL0EvR2XSyoWuGMCD2XNS9HW3AvhY1gX5DG4fLiGJ5MFj6WhvR2URfGd/0vXz5+lvYib0mfOdTPy4E2gYQC3dZGMYp9FwStzwDYvsItRW1/wHC8IWIyeSIPL20UjQbbD/UEDbANYhiv35EUSzlPagO3VwVkOpUogdVNDIQdWmjmZBG1wrfibwpD4Y95Tw43Y5Ik2HxTPlh2mm3+ZMlKtHFZ/RVtpG/WF7q2ojQZ9p+fvK3BJGSruyVYp1LjtOSXX+mEJn4gxPHzZDqp8SBnVuh9JiNmCuYq1Ysj6j1PDwQbtZTVw5xHG+vMp0U0m63O0Stz/80jbcdgkJWUDggqgMAAFAUAJ0BKmQATgA/AXizUysnJKKlmAuRYCAJaRwpSgcbHlywQLMAAVglAfIlrIdQPpUfsz7AH6zMqO2znBzYE8aXYC9lyBOrfg0+oXSv2ocDOru1E60Xad9Pe6k/49skS2Y24QKnkOyP4SCCbVNvcsWICjJtZaX6pYovJZEuUY961Wk5SpH6q/1EKHlUknDUxnrkwhfLDdDsFCQenHXvz/oIhOBn/pk/mS9QgAD+MKf/9KP/+juP//ScyY0oPPzEr7UVdYR2TFk/89/e5NQ1PLJkauRFH4fEOTq92ti+YzK9hDOEZsRwU5e9I+zkeghTlSwhQXFzcosXJJ2P2/xChuJA8KZ1SYbAHIqvs+WSyUKv+F/oj0QEZAcOhoMaxBf8A+oJ4dkThRVRw+y79J8XkA/EKmGLweM2FoALY/9v2ASeKnp11XHPA+uwpgVQ05CHO92u3kWa1ttZAIkkBuTgCowWPH/JdMu9Dgfv5rhuS5cFTAdHYhCw+5z7sGEDc2YbNggDZM6PaaX5RnT/Nugy55Oysvtv9jfNLL8/3Ku6BXS5NjaX9vD2BSz2noMgpYUtdm6GTTtS875Qzyb5OZS4Y74NDz++1vpMsQ3jxuf7GvVI0hGF1oelpxofVvwVstdfntaYgYs6MY0uOH1jvnJkKr63eDgGhq+vZbN/+HaidJFdk0DfMnQmZ02bj+bjGItzFE77XhKFu873SKjn4nADPCNelpzkjdz2kRnn5bHFMltKyp0FbULip4UYc6Py9sjqC9k8brJUVYUgaaR6Wsa3xPtd+bP8ui/i853e4c8LDcxCVsBbelUXLdPnbMQyHi58/FeVRAcTKzTQ4tgrXvYB2ybozzFB1N0+D4xHLZdcxf3EFiL2CfHS7JHsseE2lnmE0Oj1rsLg74f//t7//5aB//y0foPvEYEzyncKNmurfNXx3sA0nd5pvfPVw937WSoxcKVyK4XjSvR6xScWPc/HFP441+oagV87PPe2dbgpr5jrEMrksSv5SEv2Ly9xgQ0zLEqWn2lC6qMhzirMNIit4SuHyxI1aWuiiMuwLEszW7NH2K7C+cJCkweLWoW/+RvK6qpbUgNvAXyTFCIF4mm7vcm83j/1sv7j7Yp7SFCwgOvP7wGx9gd4WJs0cWiR45Vr1q/cTK6P8zidUBeLzYQm8cWY/ieOmzAbhn63mKqYxGjqu6XNd1nD5nLSgXDRj9j3T2Ywrhn5dwsj//8g/lk+6U1qZdvf7/qAAAAA"></div>
+<div id="bj-loading" role="status" aria-label="Bluejesus introduction"><video id="bj-intro-video" src="assets/bluejesus-intro.mp4" autoplay muted playsinline preload="auto" aria-hidden="true"></video></div><noscript><style>#bj-loading{display:none!important}</style></noscript>
 
 <div class="bg" aria-hidden="true">
   <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
@@ -1166,7 +1165,27 @@ function placeEnd(){
 })();
 </script>
 <script>document.querySelectorAll('a[href="#problems"],a[href="#end"]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var d=document.getElementById('deck');var target=document.querySelector(a.getAttribute('href'));d.scrollTo({left:target.offsetLeft,behavior:'smooth'});});});</script>
-<script>setTimeout(function(){var l=document.getElementById('bj-loading');if(l)l.remove();},1350);</script>
+<script>
+(function(){
+  var overlay=document.getElementById('bj-loading'), video=document.getElementById('bj-intro-video');
+  if(!overlay||!video)return;
+  var finished=false,timer;
+  function finish(){
+    if(finished)return;finished=true;clearTimeout(timer);
+    document.removeEventListener('keydown',skip);
+    video.pause();overlay.classList.add('bj-finished');
+    setTimeout(function(){overlay.remove()},340);
+  }
+  function skip(e){if(e.key==='Escape'){e.preventDefault();finish()}}
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){video.pause();overlay.remove();return}
+  video.muted=true;video.defaultMuted=true;
+  video.addEventListener('ended',finish,{once:true});video.addEventListener('error',finish,{once:true});
+  overlay.addEventListener('click',finish,{once:true});document.addEventListener('keydown',skip);
+  timer=setTimeout(finish,11000);
+  if(video.ended||video.error){finish();return}
+  var playback=video.play();if(playback&&playback.catch)playback.catch(finish);
+})();
+</script>
 <script>document.querySelectorAll('.support-event').forEach(function(d){d.addEventListener('toggle',function(){var s=d.closest('.slide');if(s)s.dispatchEvent(new Event('scroll'));});});</script>
 </body>
 </html>
