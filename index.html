@@ -38,8 +38,9 @@
         -webkit-overflow-scrolling:touch;scrollbar-width:none}
   .deck::-webkit-scrollbar{display:none}
   .slide{flex:0 0 100vw;width:100vw;height:100svh;scroll-snap-align:start;scroll-snap-stop:always;
-         overflow-y:auto;display:flex;flex-direction:column;padding:56px 16px 104px}
-  .slide-inner{width:100%;max-width:1180px;margin:auto;display:flex;flex-direction:column}
+         overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;touch-action:pan-y;
+         display:flex;flex-direction:column;padding:56px 16px 104px}
+  .slide-inner{width:100%;max-width:1180px;margin:auto;flex:0 0 auto;display:flex;flex-direction:column}
 
   /* Liquid glass (same recipe as the app tab bar) */
   /* liquid-glass, copied from Chrootly/kins-ppl src/app/globals.css */
@@ -173,18 +174,20 @@
     .join{margin-top:8px}
     .join .pill{height:40px;font-size:14px}
     .nav{bottom:12px}
-    .downbtn{bottom:70px}
   }
 
-  /* "Scroll down" button: shown only when the current slide needs vertical scroll */
-  .downbtn{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:6;
-           display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px 0 12px;
-           border-radius:999px;border:0;cursor:pointer;font:inherit;font-size:13px;font-weight:600;
-           color:var(--accent);letter-spacing:-0.01em;animation:nudge 1.8s ease-in-out infinite}
-  .downbtn svg{width:16px;height:16px;stroke:var(--accent);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  /* Center glass control: double chevron scrolls a little; right arrow advances */
+  .downbtn{position:fixed;left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);z-index:6;
+           width:60px;height:60px;padding:0;border:0;border-radius:999px;cursor:pointer;
+           display:grid;place-items:center;color:var(--accent)}
+  .downbtn svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
+  .downbtn .ico-next{display:none}
+  .downbtn.is-next .ico-down{display:none}
+  .downbtn.is-next .ico-next{display:block}
+  .downbtn .ico-down{animation:chev-nudge 1.6s ease-in-out infinite}
   .downbtn[hidden]{display:none}
-  @keyframes nudge{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,3px)}}
-  @media (prefers-reduced-motion:reduce){.downbtn{animation:none}}
+  @keyframes chev-nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+  @media (prefers-reduced-motion:reduce){.downbtn .ico-down{animation:none}}
   /* Problem 1 and Problem 2 side by side */
   .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
   .col{display:flex;flex-direction:column;min-width:0}
@@ -414,7 +417,7 @@
   /* Room for the top bar */
   .slide{padding-top:76px}
   @media (min-width:700px){.slide{padding-top:92px}}
-  @media (max-width:699px) and (max-height:760px){.slide{padding-top:66px;padding-bottom:64px}.nav{bottom:10px}.downbtn{bottom:66px}.tslide .tag{margin-bottom:4px}.ph{margin-bottom:6px}}
+  @media (max-width:699px) and (max-height:760px){.slide{padding-top:66px;padding-bottom:64px}.nav{bottom:10px}.tslide .tag{margin-bottom:4px}.ph{margin-bottom:6px}}
   @media (max-width:699px) and (max-height:620px){.slide{padding-top:58px;padding-bottom:56px}.nav{bottom:6px}.nav button{width:38px;height:38px}.ph{min-height:0}.topbar{padding:9px 12px}.brand{width:44px;height:44px}.chat{height:36px;font-size:14px;padding:0 14px}}
   @media (min-width:700px) and (max-height:760px){.tslide{padding-top:84px}}
 
@@ -1026,8 +1029,7 @@
 <section class="slide finderslide story-divider" id="end"><div class="finder-mid"><span class="act-label">REVIVAL</span><h2>Design for hope.</h2><p>Prepare thoughtfully. Build responsibly. Serve one another.</p></div></section>
 </main>
 
-<button class="downbtn glass" id="downbtn" hidden aria-label="Scroll down"><svg viewBox="0 0 24 24" data-lucide="arrow-down"><path d="M12 5v14" />
-  <path d="m19 12-7 7-7-7" /></svg><span>Scroll down</span></button>
+<button class="downbtn glass" id="downbtn" hidden type="button" aria-label="Scroll down"><svg class="ico-down" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 6 5 5 5-5"/><path d="m7 13 5 5 5-5"/></svg><svg class="ico-next" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
 
 <nav class="nav glass" aria-label="Slides">
   <div class="jump glass" id="jump" hidden role="dialog" aria-label="Go to slide">
@@ -1062,12 +1064,42 @@
       $('next').disabled=c===N-1;
       checkDown();
     }
+    function remain(){
+      var sl=slides[current()]; if(!sl) return 0;
+      return sl.scrollHeight-sl.clientHeight-sl.scrollTop;
+    }
     function checkDown(){
       var sl=slides[current()]; if(!sl) return;
-      var needs=sl.scrollHeight-sl.clientHeight>4;
-      var atEnd=sl.scrollTop+sl.clientHeight>=sl.scrollHeight-4;
-      down.hidden=!(needs&&!atEnd);
+      var atEnd=remain()<=36;
+      var last=current()===N-1;
+      down.hidden=atEnd&&last;
+      down.classList.toggle('is-next', atEnd&&!last);
+      down.setAttribute('aria-label', (atEnd&&!last)?'Next slide':'Scroll down');
     }
+    down.addEventListener('click',function(e){
+      e.stopPropagation();
+      var sl=slides[current()]; if(!sl) return;
+      if(remain()<=36){ if(current()<N-1) go(current()+1); return; }
+      sl.scrollBy({top:Math.min(120, remain()), behavior:'smooth'});
+    });
+    (function(){
+      var y0=0,x0=0,mode=null,sl0=null;
+      deck.addEventListener('touchstart',function(e){
+        if(e.touches.length!==1) return;
+        y0=e.touches[0].clientY; x0=e.touches[0].clientX; mode=null; sl0=slides[current()];
+      },{passive:true});
+      deck.addEventListener('touchmove',function(e){
+        if(e.touches.length!==1||!sl0) return;
+        var y=e.touches[0].clientY, x=e.touches[0].clientX;
+        var dy=y0-y, dx=x0-x;
+        if(!mode){ if(Math.abs(dy)<10&&Math.abs(dx)<10) return; mode=Math.abs(dy)>Math.abs(dx)?'y':'x'; }
+        if(mode==='y' && sl0.scrollHeight-sl0.clientHeight>4){
+          e.preventDefault();
+          sl0.scrollTop+=dy;
+          y0=y; x0=x;
+        }
+      },{passive:false});
+    })();
     function doJump(){
       var v=parseInt(inp.value,10);
       if(!v||v<1||v>N){err.textContent='Enter a number from 1 to '+N+'.';return;}
@@ -1106,10 +1138,6 @@ function placeEnd(){
     $('tofirst').addEventListener('click',function(){go(0)});
     $('prev').addEventListener('click',function(){go(current()-1)});
     $('next').addEventListener('click',function(){go(current()+1)});
-    down.addEventListener('click',function(){
-      var sl=slides[current()];
-      sl.scrollBy({top:Math.max(120,sl.clientHeight*0.7),behavior:'smooth'});
-    });
     document.addEventListener('keydown',function(e){
       if(!jump.hidden&&e.key==='Escape'){jump.hidden=true;return}
       if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();go(current()+1)}
