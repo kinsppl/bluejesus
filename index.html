@@ -928,16 +928,19 @@
 </style>
 <style id="bluejesus-branding">
 :root{--bj-navy:#080e19}
-#bj-loading{position:fixed;inset:0;z-index:10000;background:#0a1e4a;display:grid;place-items:center;transition:opacity .32s ease;overflow:hidden}
-#bj-loading video{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
-#bj-intro-canvas{position:absolute;inset:0;width:100%;height:100%;display:none;pointer-events:none}
-#bj-loading.bj-frame-ready #bj-intro-canvas{display:block}
-#bj-loading.bj-frame-ready video{opacity:0}
+#bj-loading{position:fixed;inset:0;z-index:10000;background:#0b1f4b;display:grid;place-items:center;transition:opacity .32s ease;overflow:hidden}
+#bj-loading video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
+#bj-intro-action{position:absolute;bottom:calc(86px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:2;text-align:center;color:white;width:min(90%,360px)}
+#bj-intro-action[hidden]{display:none!important}
+#bj-intro-message{font-size:14px;line-height:1.4;margin:0 0 12px}
+#bj-intro-play,#bj-intro-skip{border:1px solid rgb(255 255 255/.55);color:#fff;background:rgb(10 30 74/.84);border-radius:999px;font:600 15px/1.2 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;cursor:pointer;padding:12px 20px;min-height:44px}
+#bj-intro-skip{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom,0px));right:20px;z-index:2;font-size:13px;padding:10px 15px}
+#bj-intro-play:focus-visible,#bj-intro-skip:focus-visible{outline:2px solid white;outline-offset:4px}
 #bj-loading.bj-finished{opacity:0;pointer-events:none}
 .topbar .brand-pill .bj-wordmark{display:block;width:auto;height:25px;max-width:160px;object-fit:contain}
 @media(min-width:768px){.topbar .brand-pill .bj-wordmark{height:30px;max-width:180px}}
 @media(max-width:380px){.topbar .brand-pill .bj-wordmark{height:21px;max-width:130px}}
-@media(prefers-reduced-motion:reduce){#bj-loading{display:none;transition:none}}
+@media(prefers-reduced-motion:reduce){#bj-loading{transition:none}}
 </style>
 <style id="seven-moments">
 .support-group{margin-top:16px;display:flex;flex-direction:column;gap:6px}
@@ -974,7 +977,7 @@
 </style>
 </head>
 <body>
-<div id="bj-loading" role="status" aria-label="Bluejesus introduction"><canvas id="bj-intro-canvas" aria-hidden="true"></canvas><video id="bj-intro-video" src="assets/bluejesus-intro.mp4" autoplay muted playsinline preload="auto" aria-hidden="true"></video></div><noscript><style>#bj-loading{display:none!important}</style></noscript>
+<div id="bj-loading" role="dialog" aria-label="Bluejesus introduction" aria-modal="true"><video id="bj-intro-video" src="assets/bluejesus-intro.mp4?v=2adfbec" muted playsinline webkit-playsinline preload="auto" aria-label="Bluejesus logo animation"></video><div id="bj-intro-action" hidden><p id="bj-intro-message" aria-live="polite">Tap to play the introduction.</p><button id="bj-intro-play" type="button">Play intro</button></div><button id="bj-intro-skip" type="button">Skip intro</button></div><noscript><style>#bj-loading{display:none!important}</style></noscript>
 
 <div class="bg" aria-hidden="true">
   <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
@@ -1170,57 +1173,54 @@ function placeEnd(){
 <script>document.querySelectorAll('a[href="#problems"],a[href="#end"]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var d=document.getElementById('deck');var target=document.querySelector(a.getAttribute('href'));d.scrollTo({left:target.offsetLeft,behavior:'smooth'});});});</script>
 <script>
 (function(){
-  var overlay=document.getElementById('bj-loading'), video=document.getElementById('bj-intro-video');
-  if(!overlay||!video)return;
-  var finished=false,timer,frameId=0,videoFrame=false;
-  var canvas=document.getElementById('bj-intro-canvas'),ctx=canvas&&canvas.getContext('2d',{alpha:false});
-  function drawFrame(){
-    if(finished||!ctx)return;
-    if(video.readyState>=2&&video.videoWidth&&video.videoHeight){
-      try{
-        var w=overlay.clientWidth,h=overlay.clientHeight,ratio=Math.min(window.devicePixelRatio||1,2);
-        if(w&&h){
-          var cw=Math.round(w*ratio),ch=Math.round(h*ratio);
-          if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}
-          var vw=video.videoWidth,vh=video.videoHeight,scale=Math.min(cw/vw,ch/vh);
-          var dw=Math.min(cw,Math.round(vw*scale)),dh=Math.min(ch,Math.round(vh*scale)),x=Math.floor((cw-dw)/2),y=Math.floor((ch-dh)/2);
-          // Extend the actual outermost pixels of the current decoded frame into its letterbox areas.
-          ctx.drawImage(video,0,0,vw,vh,x,y,dw,dh);
-          if(x>0)ctx.drawImage(video,0,0,1,vh,0,y,x,dh);
-          if(x+dw<cw)ctx.drawImage(video,vw-1,0,1,vh,x+dw,y,cw-x-dw,dh);
-          if(y>0)ctx.drawImage(video,0,0,vw,1,x,0,dw,y);
-          if(y+dh<ch)ctx.drawImage(video,0,vh-1,vw,1,x,y+dh,dw,ch-y-dh);
-          // Aspect-fit leaves only horizontal or vertical bars, except rounding by a pixel.
-          if(x>0&&y>0)ctx.drawImage(video,0,0,1,1,0,0,x,y);
-          if(x+dw<cw&&y>0)ctx.drawImage(video,vw-1,0,1,1,x+dw,0,cw-x-dw,y);
-          if(x>0&&y+dh<ch)ctx.drawImage(video,0,vh-1,1,1,0,y+dh,x,ch-y-dh);
-          if(x+dw<cw&&y+dh<ch)ctx.drawImage(video,vw-1,vh-1,1,1,x+dw,y+dh,cw-x-dw,ch-y-dh);
-          overlay.classList.add('bj-frame-ready');
-        }
-      }catch(e){overlay.classList.remove('bj-frame-ready')}
-    }
-    scheduleFrame();
-  }
-  function scheduleFrame(){
-    if(finished||!ctx)return;
-    videoFrame=typeof video.requestVideoFrameCallback==='function';
-    frameId=videoFrame?video.requestVideoFrameCallback(drawFrame):requestAnimationFrame(drawFrame);
-  }
-  function finish(){
-    if(finished)return;finished=true;clearTimeout(timer);if(frameId){if(videoFrame&&video.cancelVideoFrameCallback)video.cancelVideoFrameCallback(frameId);else cancelAnimationFrame(frameId);}
-    document.removeEventListener('keydown',skip);
-    video.pause();overlay.classList.add('bj-finished');
-    setTimeout(function(){overlay.remove()},340);
-  }
-  function skip(e){if(e.key==='Escape'){e.preventDefault();finish()}}
-  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){video.pause();overlay.remove();return}
-  video.muted=true;video.defaultMuted=true;
-  video.addEventListener('ended',finish,{once:true});video.addEventListener('error',finish,{once:true});
-  overlay.addEventListener('click',finish,{once:true});document.addEventListener('keydown',skip);
-  timer=setTimeout(finish,11000);
-  if(video.ended||video.error){finish();return}
-  scheduleFrame();
-  var playback=video.play();if(playback&&playback.catch)playback.catch(finish);
+ var overlay=document.getElementById('bj-loading'),video=document.getElementById('bj-intro-video'),action=document.getElementById('bj-intro-action'),message=document.getElementById('bj-intro-message'),play=document.getElementById('bj-intro-play'),skip=document.getElementById('bj-intro-skip');
+ if(!overlay||!video||!action||!play||!skip)return;
+ var finished=false,watchdog,attempt=0;
+ var main=document.getElementById('deck'),top=document.querySelector('.topbar'),nav=document.querySelector('.nav');
+ [main,top,nav].forEach(function(el){if(el)el.inert=true});
+ function finish(){
+   if(finished)return;finished=true;clearTimeout(watchdog);
+   document.removeEventListener('keydown',onKey,true);
+   video.pause();overlay.classList.add('bj-finished');
+   [main,top,nav].forEach(function(el){if(el)el.inert=false});
+   setTimeout(function(){overlay.remove()},340);
+ }
+ function offer(text,retry){
+   if(finished)return;
+   clearTimeout(watchdog);message.textContent=text;play.textContent=retry?'Retry intro':'Play intro';action.hidden=false;
+ }
+ function watch(){
+   clearTimeout(watchdog);watchdog=setTimeout(function(){
+     if(finished||video.ended)return;
+     if(video.error)offer('The intro could not load. Retry or skip.',true);
+     else if(video.paused||video.readyState<3)offer('Tap to play the introduction.',false);
+   },1800);
+ }
+ function start(){
+   if(finished)return;
+   var id=++attempt;
+   action.hidden=true;video.muted=true;video.defaultMuted=true;
+   if(video.error)video.load();
+   if(video.ended){try{video.currentTime=0}catch(e){}}
+   watch();
+   try{
+     var p=video.play();
+     if(p&&p.catch)p.catch(function(){if(id===attempt&&!finished&&video.paused)offer('Tap to play the introduction.',false)});
+   }catch(e){offer('Tap to play the introduction.',false)}
+ }
+ function onKey(e){if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();finish()}else if(e.key===' '||e.key==='ArrowLeft'||e.key==='ArrowRight'){e.stopImmediatePropagation();if(e.target!==play&&e.target!==skip){e.preventDefault();if(e.key===' ')start()}}}
+ video.muted=true;video.defaultMuted=true;
+ video.addEventListener('playing',function(){action.hidden=true;clearTimeout(watchdog)});
+ video.addEventListener('waiting',watch);
+ video.addEventListener('stalled',watch);
+ video.addEventListener('error',function(){offer('The intro could not load. Retry or skip.',true)});
+ video.addEventListener('ended',finish);
+ video.addEventListener('timeupdate',function(){var t=video.currentTime;overlay.style.backgroundColor=t<.75?'#0b1f4b':t<4.6?'#0a1e4a':'#091d49'});
+ play.addEventListener('click',start);
+ skip.addEventListener('click',finish);
+ document.addEventListener('keydown',onKey,true);
+ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)offer('Tap to play the introduction.',false);
+ else start();
 })();
 </script>
 <script>document.querySelectorAll('.support-event').forEach(function(d){d.addEventListener('toggle',function(){var s=d.closest('.slide');if(s)s.dispatchEvent(new Event('scroll'));});});</script>
