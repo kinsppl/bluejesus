@@ -1,1 +1,383 @@
-PLACEHOLDER
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REVIVAL — The Return of Jesus Christ</title>
+<style>
+  /* Kinspeople app tokens (from the Kinspeople Barter screens) */
+  :root{
+    --bg:#f2f2f7;
+    --ink:#2b2b2b;
+    --muted:#666;
+    --accent:#5b4ba6;
+    --accent-tint:#e4e0f4;
+    --swap:#f1eefa;
+    --fill-gray:rgb(118 118 128/.12);
+    --card-shadow:0 1px 2px rgb(0 0 0/.04),0 4px 14px rgb(0 0 0/.05);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",Inter,system-ui,sans-serif;
+    letter-spacing:-0.01em;color:var(--ink);background:var(--bg);
+    -webkit-font-smoothing:antialiased;overflow:hidden;
+  }
+
+  /* Soft accent glow so the glass has something to show through */
+  .bg{position:fixed;inset:0;z-index:0;overflow:hidden;background:var(--bg)}
+  .orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.9;animation:drift 24s ease-in-out infinite alternate}
+  .o1{width:70vmax;height:70vmax;left:-30vmax;top:-30vmax;background:radial-gradient(circle,#cfc5f0 0%,transparent 65%)}
+  .o2{width:60vmax;height:60vmax;right:-28vmax;bottom:-26vmax;background:radial-gradient(circle,#e4e0f4 0%,transparent 65%);animation-duration:28s}
+  .o3{width:55vmax;height:55vmax;right:-20vmax;top:-15vmax;background:radial-gradient(circle,#e4e0f4 0%,transparent 65%);animation-duration:32s}
+  @keyframes drift{0%{transform:translate(0,0)}100%{transform:translate(3vmax,2vmax)}}
+
+  /* Horizontal carousel */
+  .deck{position:relative;z-index:1;height:100svh;width:100vw;display:flex;
+        overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;
+        -webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .deck::-webkit-scrollbar{display:none}
+  .slide{flex:0 0 100vw;width:100vw;height:100svh;scroll-snap-align:start;scroll-snap-stop:always;
+         overflow-y:auto;display:flex;flex-direction:column;padding:56px 16px 104px}
+  .slide-inner{width:100%;max-width:1180px;margin:auto;display:flex;flex-direction:column}
+
+  /* Liquid glass (same recipe as the app tab bar) */
+  /* liquid-glass, copied from Chrootly/kins-ppl src/app/globals.css */
+  .glass{
+    background-color:rgb(255 255 255/.6);
+    background-image:linear-gradient(180deg,rgb(255 255 255/.5) 0%,rgb(255 255 255/.12) 38%,rgb(255 255 255/.06) 62%,rgb(255 255 255/.3) 100%);
+    border:.5px solid rgb(255 255 255/.75);
+    box-shadow:0 12px 32px -10px rgb(0 0 0/.22),0 2px 8px rgb(0 0 0/.06),
+      inset 0 1px 1px rgb(255 255 255/.95),inset 0 -1px 1px rgb(255 255 255/.45),inset 0 0 0 .5px rgb(0 0 0/.05);
+    -webkit-backdrop-filter:blur(24px) saturate(190%) brightness(1.04);
+    backdrop-filter:blur(24px) saturate(190%) brightness(1.04);
+  }
+  /* Small floating controls use the repo's lighter control shadow */
+  .icon.glass,.nav.glass,.downbtn.glass,.join .pill.glass{
+    box-shadow:0 4px 14px -4px rgb(0 0 0/.2),0 1px 4px rgb(0 0 0/.06),
+      inset 0 1px 1px rgb(255 255 255/.95),inset 0 -1px 1px rgb(255 255 255/.45),inset 0 0 0 .5px rgb(0 0 0/.05);
+  }
+  @media (prefers-reduced-transparency:reduce){
+    .glass{background-color:rgb(250 250 250);background-image:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  }
+
+  /* Tag (app tag style) */
+  .tag{display:inline-flex;align-self:flex-start;align-items:center;gap:4px;height:22px;border-radius:999px;
+       padding:0 8px;font-size:11px;line-height:14px;font-weight:600;white-space:nowrap;
+       background:var(--accent-tint);color:var(--accent);
+       box-shadow:0 1px 4px rgb(0 0 0/.08),inset 0 1px 0 rgb(255 255 255/.95);margin-bottom:12px}
+  .tag .dot{display:none}
+
+  /* Large title (app .lt) */
+  h1{font-size:32px;line-height:38px;font-weight:700;margin-bottom:20px}
+
+  /* Chain of white cards (app .card) */
+  .chain{list-style:none;display:flex;flex-direction:column;gap:12px;position:relative}
+  .chain::before{content:"";position:absolute;left:41px;top:28px;bottom:28px;width:2px;background:var(--accent-tint);border-radius:2px;z-index:0}
+  .card{position:relative;z-index:1;display:flex;align-items:center;gap:12px;padding:16px;border-radius:24px}
+  .card p{font-size:15px;line-height:20px;color:var(--ink)}
+  .card .step{display:block;font-size:13px;line-height:18px;font-weight:600;color:var(--muted);margin-bottom:2px;
+              text-transform:none;letter-spacing:-0.01em}
+  .card.end{background-color:rgb(241 238 250/.72)}
+  .card.end p{font-weight:600}
+
+  /* Floating glass icon */
+  .icon{flex:0 0 auto;width:52px;height:52px;border-radius:999px;display:grid;place-items:center;
+        animation:float var(--d,5s) ease-in-out infinite;animation-delay:var(--delay,0s)}
+  .icon.wide{width:auto;padding:0 12px;display:flex;align-items:center;gap:6px}
+  .icon svg{width:22px;height:22px;stroke:var(--accent);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .icon.wide svg{width:18px;height:18px}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+
+  /* Slide 3 */
+  .pair{display:grid;gap:12px}
+  .side{border-radius:24px;padding:16px;display:flex;flex-direction:column}
+  .side .tag{margin-bottom:8px}
+  .side h2{font-size:18px;line-height:22px;font-weight:600;margin-bottom:12px}
+  .ending{display:flex;align-items:center;gap:12px;background:rgb(228 224 244/.55);border-radius:16px;padding:10px 12px}
+  .ending .icon{width:44px;height:44px}
+  .ending q{font-size:22px;line-height:26px;font-weight:700;color:var(--ink)}
+  .join{display:flex;justify-content:center;margin-top:16px}
+  .join .pill{display:inline-flex;align-items:center;gap:10px;height:50px;padding:0 24px 0 8px;border-radius:999px;
+              font-size:17px;font-weight:600;color:var(--accent)}
+
+  /* Bottom bar: same functions as the bartering agreement, in liquid glass */
+  .nav{position:fixed;z-index:5;left:50%;bottom:20px;transform:translateX(-50%);
+       display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px}
+  .nav button{border:0;cursor:pointer;background:none;color:var(--ink);width:44px;height:44px;border-radius:999px;
+              display:grid;place-items:center;font:inherit}
+  .nav button:hover{background:var(--fill-gray)}
+  .nav button:disabled{opacity:.3;cursor:default;background:none}
+  .nav button svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .nav .cnt{width:auto;min-width:58px;padding:0 10px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+  .jump{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);width:228px;
+        border-radius:22px;padding:14px;z-index:7}
+  .jump[hidden]{display:none}
+  .jump label{display:block;font-size:13px;line-height:18px;font-weight:600;color:var(--muted);margin-bottom:8px}
+  .jrow{display:flex;gap:8px}
+  .jrow input{flex:1;min-width:0;font:inherit;font-size:16px;height:44px;padding:0 14px;border-radius:12px;
+              border:0;background:rgb(255 255 255/.85);color:var(--ink);outline:none;box-shadow:inset 0 0 0 1px var(--color-line,#e2e2e2)}
+  .jrow input:focus{box-shadow:inset 0 0 0 2px var(--accent)}
+  .nav .jrow button{width:auto;height:44px;padding:0 18px;border-radius:999px;background:var(--accent);color:#fff;font-size:15px;font-weight:600}
+  .jerr{font-size:13px;line-height:18px;font-weight:600;color:#b02a1b;margin-top:8px}
+  .jerr:empty{display:none}
+
+  @media (min-width:700px){
+    .slide{padding:72px 40px 112px}
+    h1{font-size:44px;line-height:50px}
+    .card p{font-size:17px;line-height:22px}
+    .pair{grid-template-columns:1fr 1fr}
+  }
+  @media (min-width:1000px){
+    .chain{flex-direction:row;gap:16px;align-items:stretch}
+    .chain::before{left:40px;right:40px;top:42px;bottom:auto;width:auto;height:2px}
+    .card{flex:1 1 0;flex-direction:column;align-items:flex-start;gap:16px;padding:16px 20px 20px}
+    .icon{width:56px;height:56px}
+  }
+  @media (prefers-reduced-motion:reduce){.orb,.icon{animation:none}.deck{scroll-behavior:auto}}
+  /* Fit each slide in one screen on short phones, so vertical scroll is rarely needed */
+  @media (max-width:699px) and (max-height:760px){
+    .slide{padding:32px 16px 88px}
+    h1{font-size:28px;line-height:32px;margin-bottom:14px}
+    .tag{margin-bottom:8px}
+    .chain{gap:8px}
+    .card{padding:12px 14px;gap:10px}
+    .card p{font-size:14px;line-height:19px}
+    .card .step{font-size:12px;line-height:16px}
+    .icon{width:44px;height:44px}
+    .icon svg{width:20px;height:20px}
+    .chain::before{left:35px}
+    .side{padding:14px}
+    .side h2{font-size:16px;line-height:20px;margin-bottom:8px}
+    .ending q{font-size:19px;line-height:23px}
+    .join{margin-top:12px}
+    .join .pill{height:44px;font-size:15px}
+    .nav{bottom:16px}
+  }
+  @media (max-width:699px) and (max-height:620px){
+    .slide{padding:20px 14px 72px}
+    h1{font-size:24px;line-height:28px;margin-bottom:10px}
+    .tag{margin-bottom:6px}
+    .chain{gap:6px}
+    .card{padding:9px 12px}
+    .card p{font-size:13px;line-height:17px}
+    .card .step{font-size:11px;line-height:14px}
+    .icon{width:40px;height:40px}
+    .chain::before{left:31px}
+    .pair{gap:8px}
+    .side{padding:12px}
+    .side h2{font-size:15px;line-height:19px;margin-bottom:6px}
+    .ending{padding:8px 10px}
+    .ending .icon{width:36px;height:36px}
+    .ending q{font-size:17px;line-height:21px}
+    .join{margin-top:8px}
+    .join .pill{height:40px;font-size:14px}
+    .nav{bottom:12px}
+    .downbtn{bottom:70px}
+  }
+
+  /* "Scroll down" button: shown only when the current slide needs vertical scroll */
+  .downbtn{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:6;
+           display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px 0 12px;
+           border-radius:999px;border:0;cursor:pointer;font:inherit;font-size:13px;font-weight:600;
+           color:var(--accent);letter-spacing:-0.01em;animation:nudge 1.8s ease-in-out infinite}
+  .downbtn svg{width:16px;height:16px;stroke:var(--accent);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .downbtn[hidden]{display:none}
+  @keyframes nudge{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,3px)}}
+  @media (prefers-reduced-motion:reduce){.downbtn{animation:none}}
+  /* Problem 1 and Problem 2 side by side */
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+  .col{display:flex;flex-direction:column;min-width:0}
+  .ph{font-size:20px;line-height:24px;font-weight:700;margin-bottom:12px;min-height:48px}
+  .duo-chain{gap:8px}
+  .duo-chain::before{left:26px;top:26px;bottom:26px}
+  .duo-chain .card{flex-direction:column;align-items:stretch;gap:6px;padding:10px;border-radius:20px}
+  .ch{display:flex;align-items:center;gap:8px}
+  .duo-chain .icon{width:34px;height:34px}
+  .duo-chain .icon svg{width:17px;height:17px}
+  .duo-chain .icon.wide{width:auto;padding:0 8px;gap:3px}
+  .duo-chain .icon.wide svg{width:14px;height:14px}
+  .duo-chain .step{margin:0;font-size:12px;line-height:16px}
+  .duo-chain p{font-size:13px;line-height:17px}
+  @media (min-width:700px){
+    .duo{gap:20px}
+    .ph{font-size:28px;line-height:32px;min-height:0;margin-bottom:16px}
+    .duo-chain{gap:10px;flex-direction:column}
+    .duo-chain::before{left:35px;right:auto;top:30px;bottom:30px;width:2px;height:auto}
+    .duo-chain .card{flex:0 0 auto;padding:12px 16px 14px;gap:8px}
+    .duo-chain .icon{width:40px;height:40px}
+    .duo-chain .icon svg{width:20px;height:20px}
+    .duo-chain .icon.wide{width:auto;padding:0 10px;gap:5px}
+    .duo-chain .icon.wide svg{width:16px;height:16px}
+    .duo-chain .step{font-size:13px;line-height:18px}
+    .duo-chain p{font-size:15px;line-height:20px}
+  }
+  @media (min-width:1000px){
+    .duo{gap:28px}
+    .duo-chain p{font-size:16px;line-height:21px}
+  }
+  @media (max-width:699px) and (max-height:760px){
+    .ph{font-size:17px;line-height:21px;min-height:42px;margin-bottom:8px}
+    .duo-chain{gap:6px}
+    .duo-chain .card{padding:8px;gap:4px}
+    .duo-chain .icon{width:30px;height:30px}
+    .duo-chain p{font-size:12px;line-height:15.5px}
+    .duo-chain::before{left:23px}
+  }
+  @media (max-width:699px) and (max-height:620px){
+    .ph{font-size:15px;line-height:18px;min-height:36px}
+    .duo-chain .step{font-size:10.5px;line-height:13px}
+    .duo-chain p{font-size:11px;line-height:14px}
+    .duo-chain .icon{width:26px;height:26px}
+    .duo-chain .icon svg{width:14px;height:14px}
+    .duo-chain::before{left:21px}
+    .duo{gap:8px}
+    .duo-chain .card{padding:6px 7px;gap:3px}
+    .duo-chain{gap:5px}
+    .duo-chain .icon.wide{padding:0 6px;gap:2px}
+    .duo-chain .icon.wide svg{width:11px;height:11px}
+  }
+  @media (min-width:700px) and (max-height:760px){
+    .tslide{padding-top:40px;padding-bottom:96px}
+    .ph{font-size:24px;line-height:28px;margin-bottom:12px}
+    .duo-chain{gap:8px}
+    .duo-chain .card{padding:10px 14px 12px;gap:6px}
+    .duo-chain .icon{width:36px;height:36px}
+  }
+
+
+  /* ---------- Top bar: logo left, "Visit website" right ---------- */
+  /* Animated button: FluidBorder copied from Chrootly/kins-ppl src/app/globals.css */
+.fluid-border {
+  position: relative;
+  display: inline-flex;
+  border-radius: 9999px;
+  padding: 3px;
+  isolation: isolate;
+  background: linear-gradient(110deg, #43368a, #5b4ba6 45%, #6a4be0 55%, #43368a);
+}
+
+.fluid-border > a,
+.fluid-border > button {
+  position: relative;
+  z-index: 2;
+}
+
+.fluid-border__ring,
+.fluid-border__glow {
+  position: absolute;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.fluid-border__ring {
+  inset: 0;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.fluid-border__glow {
+  inset: -8px;
+  z-index: -1;
+  overflow: hidden;
+  opacity: 0.32;
+  /* A plain blur: the rippling SVG filter (#kp-liquid) drew hard square patches around small buttons in Safari on the live site. */
+  filter: blur(8px);
+  transition: opacity 300ms cubic-bezier(0.32,0.72,0,1);
+}
+
+.fluid-border:hover .fluid-border__glow {
+  opacity: 0.5;
+}
+
+.fluid-border__streak {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 320%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  mix-blend-mode: screen;
+  will-change: rotate;
+}
+
+/* Two long lavender streaks, steady. */
+.fluid-border__streak--a {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0 8%,
+    #8f7fe0 15%,
+    #c4baf2 18%,
+    #9a8be6 21%,
+    transparent 28% 58%,
+    #7f6ddb 64%,
+    #b5a9ee 67%,
+    transparent 74%
+  );
+  animation: kp-flow 5.6s linear infinite;
+  opacity: 0.75;
+}
+
+/* A wide violet wave going the other way, surging and breathing. */
+.fluid-border__streak--b {
+  background: conic-gradient(from 140deg, transparent 0 26%, #6c58d6 36%, #a99be8 43%, #7663d9 48%, transparent 58%);
+  animation:
+    kp-flow 8.8s cubic-bezier(0.55, 0.05, 0.45, 0.95) infinite reverse,
+    kp-breathe 3.2s ease-in-out infinite alternate;
+}
+
+/* A quick white spark. */
+.fluid-border__streak--c {
+  background: conic-gradient(from 250deg, transparent 0 45%, #d8d0fa 48.5%, #b9aef0 50%, transparent 53%);
+  animation: kp-flow 3.4s cubic-bezier(0.7, 0, 0.3, 1) infinite;
+  opacity: 0.55;
+}
+
+/* A slow deep-purple undertow, so the ring never looks static. */
+.fluid-border__streak--d {
+  background: conic-gradient(from 60deg, transparent 0 20%, #6a4be0 32%, transparent 44% 70%, #6a4be0 82%, transparent 94%);
+  animation: kp-flow 12s linear infinite reverse;
+  opacity: 0.8;
+}
+
+/* Dashboard "Sign in": the same purple moving ring, 4px thick. */
+.fluid-border--thick {
+  padding: 4px;
+  background: none;
+}
+.fluid-border--thick .fluid-border__glow {
+  display: none;
+}
+/* Only the 4px edge shows the moving light, so the button inside can be see-through glass. */
+.fluid-border--thick .fluid-border__ring {
+  /* In front of the glass, so the glass can't blur the purple into the middle. Clicks pass through. */
+  z-index: 3;
+  padding: 4px;
+  background: linear-gradient(110deg, #43368a, #5b4ba6 45%, #6a4be0 55%, #43368a);
+  -webkit-mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  -webkit-mask-clip: content-box, border-box;
+  -webkit-mask-composite: xor;
+  mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  mask-clip: content-box, border-box;
+  mask-composite: exclude;
+}
+
+@keyframes kp-flow {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes kp-breathe {
+  from {opacity: 0.4}
+  to {opacity: 0.9}
+}
+</style>
+</head>
+<body>
+<div class="bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
+<div class="deck" id="deck">
+<!-- slides would be here, but truncated for this attempt -->
+</div>
+</body>
+</html>
