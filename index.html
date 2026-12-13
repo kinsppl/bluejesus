@@ -930,6 +930,9 @@
 :root{--bj-navy:#080e19}
 #bj-loading{position:fixed;inset:0;z-index:10000;background:#0a1e4a;display:grid;place-items:center;transition:opacity .32s ease;overflow:hidden}
 #bj-loading video{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#bj-intro-canvas{position:absolute;inset:0;width:100%;height:100%;display:none;pointer-events:none}
+#bj-loading.bj-frame-ready #bj-intro-canvas{display:block}
+#bj-loading.bj-frame-ready video{opacity:0}
 #bj-loading.bj-finished{opacity:0;pointer-events:none}
 .topbar .brand-pill .bj-wordmark{display:block;width:auto;height:25px;max-width:160px;object-fit:contain}
 @media(min-width:768px){.topbar .brand-pill .bj-wordmark{height:30px;max-width:180px}}
@@ -971,7 +974,7 @@
 </style>
 </head>
 <body>
-<div id="bj-loading" role="status" aria-label="Bluejesus introduction"><video id="bj-intro-video" src="assets/bluejesus-intro.mp4" autoplay muted playsinline preload="auto" aria-hidden="true"></video></div><noscript><style>#bj-loading{display:none!important}</style></noscript>
+<div id="bj-loading" role="status" aria-label="Bluejesus introduction"><canvas id="bj-intro-canvas" aria-hidden="true"></canvas><video id="bj-intro-video" src="assets/bluejesus-intro.mp4" autoplay muted playsinline preload="auto" aria-hidden="true"></video></div><noscript><style>#bj-loading{display:none!important}</style></noscript>
 
 <div class="bg" aria-hidden="true">
   <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
@@ -1169,9 +1172,42 @@ function placeEnd(){
 (function(){
   var overlay=document.getElementById('bj-loading'), video=document.getElementById('bj-intro-video');
   if(!overlay||!video)return;
-  var finished=false,timer;
+  var finished=false,timer,frameId=0,videoFrame=false;
+  var canvas=document.getElementById('bj-intro-canvas'),ctx=canvas&&canvas.getContext('2d',{alpha:false});
+  function drawFrame(){
+    if(finished||!ctx)return;
+    if(video.readyState>=2&&video.videoWidth&&video.videoHeight){
+      try{
+        var w=overlay.clientWidth,h=overlay.clientHeight,ratio=Math.min(window.devicePixelRatio||1,2);
+        if(w&&h){
+          var cw=Math.round(w*ratio),ch=Math.round(h*ratio);
+          if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}
+          var vw=video.videoWidth,vh=video.videoHeight,scale=Math.min(cw/vw,ch/vh);
+          var dw=Math.min(cw,Math.round(vw*scale)),dh=Math.min(ch,Math.round(vh*scale)),x=Math.floor((cw-dw)/2),y=Math.floor((ch-dh)/2);
+          // Extend the actual outermost pixels of the current decoded frame into its letterbox areas.
+          ctx.drawImage(video,0,0,vw,vh,x,y,dw,dh);
+          if(x>0)ctx.drawImage(video,0,0,1,vh,0,y,x,dh);
+          if(x+dw<cw)ctx.drawImage(video,vw-1,0,1,vh,x+dw,y,cw-x-dw,dh);
+          if(y>0)ctx.drawImage(video,0,0,vw,1,x,0,dw,y);
+          if(y+dh<ch)ctx.drawImage(video,0,vh-1,vw,1,x,y+dh,dw,ch-y-dh);
+          // Aspect-fit leaves only horizontal or vertical bars, except rounding by a pixel.
+          if(x>0&&y>0)ctx.drawImage(video,0,0,1,1,0,0,x,y);
+          if(x+dw<cw&&y>0)ctx.drawImage(video,vw-1,0,1,1,x+dw,0,cw-x-dw,y);
+          if(x>0&&y+dh<ch)ctx.drawImage(video,0,vh-1,1,1,0,y+dh,x,ch-y-dh);
+          if(x+dw<cw&&y+dh<ch)ctx.drawImage(video,vw-1,vh-1,1,1,x+dw,y+dh,cw-x-dw,ch-y-dh);
+          overlay.classList.add('bj-frame-ready');
+        }
+      }catch(e){overlay.classList.remove('bj-frame-ready')}
+    }
+    scheduleFrame();
+  }
+  function scheduleFrame(){
+    if(finished||!ctx)return;
+    videoFrame=typeof video.requestVideoFrameCallback==='function';
+    frameId=videoFrame?video.requestVideoFrameCallback(drawFrame):requestAnimationFrame(drawFrame);
+  }
   function finish(){
-    if(finished)return;finished=true;clearTimeout(timer);
+    if(finished)return;finished=true;clearTimeout(timer);if(frameId){if(videoFrame&&video.cancelVideoFrameCallback)video.cancelVideoFrameCallback(frameId);else cancelAnimationFrame(frameId);}
     document.removeEventListener('keydown',skip);
     video.pause();overlay.classList.add('bj-finished');
     setTimeout(function(){overlay.remove()},340);
@@ -1183,6 +1219,7 @@ function placeEnd(){
   overlay.addEventListener('click',finish,{once:true});document.addEventListener('keydown',skip);
   timer=setTimeout(finish,11000);
   if(video.ended||video.error){finish();return}
+  scheduleFrame();
   var playback=video.play();if(playback&&playback.catch)playback.catch(finish);
 })();
 </script>
