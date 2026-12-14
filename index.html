@@ -1080,6 +1080,11 @@
 .topbar .bj-tabs .bj-tab-progress i::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(10,30,74,.32),rgba(10,30,74,.21));clip-path:inset(0 calc(100% - var(--bj-fill)) 0 0);transition:clip-path .12s linear}
 @media(prefers-reduced-motion:reduce){.topbar .bj-tabs .bj-tab-progress i::before{transition:none}}
 </style>
+<style id="bj-disable-double-tap-zoom">
+/* Prevent double-tap zoom while retaining accessible pinch zoom and existing deck gestures. */
+html,body{touch-action:manipulation}
+.topbar a,.nav.bj-three-controls .bj-circle,.nav.bj-three-controls .bj-circle svg{touch-action:manipulation}
+</style>
 </head>
 <body>
 <div id="bj-loading" role="status" aria-label="Bluejesus introduction"><img id="bj-intro-gif" width="512" height="512" alt="" aria-hidden="true" hidden></div><noscript><style>#bj-loading{display:none!important}</style></noscript>
