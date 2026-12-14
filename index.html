@@ -1073,6 +1073,13 @@
 .nav.bj-three-controls .bj-circle:not(:disabled):active{transform:none}
 </style>
 <link rel="stylesheet" href="assets/kinspeople-home-design.css">
+<style id="bj-tab-disclosure-progress">
+/* The tinted layer is recessed into the existing track, below the raised glass selection and labels. */
+.topbar .bj-tabs .bj-tab-progress{position:absolute;inset:4px;z-index:-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));pointer-events:none;overflow:hidden;border-radius:999px}
+.topbar .bj-tabs .bj-tab-progress i{display:block;position:relative;min-width:0;height:100%;overflow:hidden;border-radius:999px;--bj-fill:0%}
+.topbar .bj-tabs .bj-tab-progress i::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(10,30,74,.32),rgba(10,30,74,.21));clip-path:inset(0 calc(100% - var(--bj-fill)) 0 0);transition:clip-path .12s linear}
+@media(prefers-reduced-motion:reduce){.topbar .bj-tabs .bj-tab-progress i::before{transition:none}}
+</style>
 </head>
 <body>
 <div id="bj-loading" role="status" aria-label="Bluejesus introduction"><img id="bj-intro-gif" width="512" height="512" alt="" aria-hidden="true" hidden></div><noscript><style>#bj-loading{display:none!important}</style></noscript>
@@ -1081,7 +1088,7 @@
   <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
 </div>
 
-<header class="topbar"><a class="brand-pill" href="#problems" aria-label="Bluejesus home"><img class="wordmark bj-wordmark" width="180" height="40" alt="Bluejesus" src="data:image/webp;base64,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"></a><div class="bj-tabs glass" role="navigation" aria-label="Presentation sections"><a href="#problems" data-bj-jump="problems" data-tab="pitch" aria-current="true">Pitch</a><a href="#campaign" data-bj-jump="campaign" data-tab="campaign">Campaign</a><a href="#appendix" data-bj-jump="appendix" data-tab="appendix">Appendix</a></div><div class="ctas"><a class="ws-cta topcta" href="#end">The vision</a></div></header>
+<header class="topbar"><a class="brand-pill" href="#problems" aria-label="Bluejesus home"><img class="wordmark bj-wordmark" width="180" height="40" alt="Bluejesus" src="data:image/webp;base64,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"></a><div class="bj-tabs glass" role="navigation" aria-label="Presentation sections"><span class="bj-tab-progress" aria-hidden="true"><i data-progress-tab="pitch"></i><i data-progress-tab="campaign"></i><i data-progress-tab="appendix"></i></span><a href="#problems" data-bj-jump="problems" data-tab="pitch" aria-current="true">Pitch</a><a href="#campaign" data-bj-jump="campaign" data-tab="campaign">Campaign</a><a href="#appendix" data-bj-jump="appendix" data-tab="appendix">Appendix</a></div><div class="ctas"><a class="ws-cta topcta" href="#end">The vision</a></div></header>
 
 <main class="deck" id="deck">
 <section class="slide tslide story-content bj-public bj-pitch bj-hero" id="problems" data-part="pitch" data-pitch-category="Introduction"><div class="slide-inner"><span class="tag ptag toptag">PITCH · INTRODUCTION</span><h1>Revival Cape</h1><div class="bj-hero-layout"><div><p class="bj-subtitle">Wearable personal shelter.</p><p class="story-lead">Thrive in Winter.</p><p class="bj-prose">Revival is rethinking winter clothing with a lightweight, flowing winter cape that combines warmth, weather protection and integrated wearable technology.</p><p class="story-note">Designed for people who need more accessible protection from their environment. In development · concept stage.</p><a class="bj-action" href="#pitch-problem" data-bj-jump="pitch-problem">Explore the pitch</a></div><figure class="bj-cape-figure"><img src="assets/concepts/kickstarter-hero1.jpg" alt="Original concept visualization of people wearing Revival capes at a winter concert" decoding="async"><figcaption>Original campaign concept visualization</figcaption></figure></div><nav class="bj-pitch-index" aria-label="Pitch categories"><a href="#pitch-problem" data-bj-jump="pitch-problem">Problem</a><a href="#pitch-solution" data-bj-jump="pitch-solution">Solution</a><a href="#pitch-capabilities" data-bj-jump="pitch-capabilities">Product capabilities</a><a href="#pitch-market" data-bj-jump="pitch-market">Target markets</a><a href="#pitch-value" data-bj-jump="pitch-value">Value proposition</a><a href="#pitch-stage" data-bj-jump="pitch-stage">Development status</a></nav></div></section>
@@ -1343,7 +1350,7 @@ function placeEnd(){
       st.style.setProperty('--end-bot',Math.round(window.innerHeight-nv.top+gap)+'px');
     }
     placeEnd(); window.addEventListener('resize',placeEnd); window.addEventListener('load',placeEnd);
-    $('tofirst').addEventListener('click',function(){slides.forEach(function(sl){sl.scrollTop=0});go(0);checkDown()});
+    $('tofirst').addEventListener('click',function(){deck.dispatchEvent(new Event('bj-progress-reset'));slides.forEach(function(sl){sl.scrollTop=0});go(0);checkDown()});
     $('prev').addEventListener('click',function(){go(current()-1)});
     document.addEventListener('keydown',function(e){
       if(e.target&&e.target.closest&&e.target.closest('button,a,input,textarea,select,summary,video,[contenteditable=true]'))return;
@@ -1420,6 +1427,56 @@ function placeEnd(){
  window.addEventListener('resize',measure);window.addEventListener('load',measure);
  if(typeof ResizeObserver!=='undefined')new ResizeObserver(measure).observe(header);
  measure();mark();
+})();
+</script>
+<script id="bj-disclosure-progress">
+(function(){
+  var deck=document.getElementById('deck'),slides=Array.from(deck.querySelectorAll(':scope > .slide'));
+  var tabs=Array.from(document.querySelectorAll('.bj-tabs [data-tab]'));
+  var parts=Object.create(null),maxima=Object.create(null),layers=Object.create(null);
+  var frame=0,resetting=false,started=false,lastIndex=0;
+  tabs.forEach(function(a){var p=a.dataset.tab;parts[p]=[];maxima[p]=0;layers[p]=document.querySelector('[data-progress-tab="'+p+'"]');a.dataset.progressLabel=a.textContent.trim()});
+  slides.forEach(function(sl,i){if(parts[sl.dataset.part])parts[sl.dataset.part].push(i)});
+  function render(){
+    tabs.forEach(function(a){
+      var p=a.dataset.tab,v=Math.max(0,Math.min(1,maxima[p]||0)),pct=v===1?100:Math.floor(v*100);
+      layers[p].style.setProperty('--bj-fill',(v*100).toFixed(2)+'%');
+      a.setAttribute('aria-label',a.dataset.progressLabel+', '+pct+'% disclosed');
+    });
+  }
+  function index(){return Math.max(0,Math.min(slides.length-1,Math.round(deck.scrollLeft/Math.max(1,deck.clientWidth))))}
+  function fraction(scrollTop,maxScroll){return maxScroll<=36||maxScroll-scrollTop<=36?1:Math.max(0,Math.min(1,scrollTop/maxScroll))}
+  function update(force){
+    var i=index(),sl=slides[i],width=deck.clientWidth;
+    if(!sl||!width)return;
+    if(resetting){
+      if(i===0&&Math.abs(deck.scrollLeft)<4&&Math.abs(sl.scrollTop)<2){resetting=false;lastIndex=0}
+      return;
+    }
+    if(!force&&Math.abs(deck.scrollLeft-i*width)>4)return;
+    if(i!==lastIndex||sl.scrollTop>1)started=true;
+    lastIndex=i;
+    if(!started)return;
+    var p=sl.dataset.part,group=parts[p],position=group?group.indexOf(i):-1;
+    if(position<0)return;
+    var maxScroll=Math.max(0,sl.scrollHeight-sl.clientHeight);
+    var value=(position+fraction(sl.scrollTop,maxScroll))/group.length;
+    maxima[p]=Math.max(maxima[p],Math.min(1,value));
+    render();
+  }
+  function schedule(){if(frame)return;frame=requestAnimationFrame(function(){frame=0;update(false)})}
+  deck.addEventListener('scroll',schedule,{passive:true});
+  slides.forEach(function(sl){sl.addEventListener('scroll',schedule,{passive:true})});
+  window.addEventListener('resize',schedule);
+  deck.addEventListener('toggle',schedule,true);
+  document.getElementById('downbtn').addEventListener('click',function(){if(resetting)return;started=true;update(true);schedule()},true);
+  tabs.forEach(function(a){a.addEventListener('click',function(){if(!resetting){started=true;schedule()}},true)});
+  deck.addEventListener('bj-progress-reset',function(){
+    if(frame){cancelAnimationFrame(frame);frame=0}
+    Object.keys(maxima).forEach(function(p){maxima[p]=0});
+    started=false;resetting=true;lastIndex=0;render();schedule();
+  });
+  render();
 })();
 </script>
 <script>
