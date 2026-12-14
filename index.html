@@ -1062,6 +1062,18 @@
 @media(max-width:767px){.topbar{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"logo cta" "tabs tabs";gap:6px;padding:10px 12px}.topbar .brand-pill .bj-wordmark{height:25px;width:auto;max-width:160px}.topbar .bj-tabs{width:100%;max-width:370px}.topbar .ctas{justify-self:end}}
 @media(max-width:360px){.topbar .brand-pill .bj-wordmark{height:21px;max-width:130px}.topbar .ws-cta.topcta{padding:0 12px}}
 </style>
+<style id="bj-three-controls">
+.nav.bj-three-controls{position:fixed;z-index:6;left:calc(16px + env(safe-area-inset-left,0px));right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));top:auto;transform:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;pointer-events:none}
+.nav.bj-three-controls .bj-circle{position:static;inset:auto;transform:none;display:grid;place-items:center;box-sizing:border-box;width:60px;height:60px;padding:0;border:.5px solid rgb(255 255 255/.75);border-radius:50%;pointer-events:auto;color:var(--accent);background-color:rgb(255 255 255/.6);background-image:linear-gradient(180deg,rgb(255 255 255/.5) 0%,rgb(255 255 255/.12) 38%,rgb(255 255 255/.06) 62%,rgb(255 255 255/.3) 100%);box-shadow:inset 0 1px 1px rgb(255 255 255/.95),inset 0 -1px 1px rgb(255 255 255/.45),inset 0 0 0 .5px rgb(0 0 0/.05);-webkit-backdrop-filter:blur(24px) saturate(190%) brightness(1.04);backdrop-filter:blur(24px) saturate(190%) brightness(1.04)}
+.nav.bj-three-controls #prev{justify-self:start}
+.nav.bj-three-controls #tofirst{justify-self:center}
+.nav.bj-three-controls #downbtn{justify-self:end}
+.nav.bj-three-controls .bj-circle svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
+.nav.bj-three-controls .bj-circle:disabled{opacity:.35;cursor:default}
+.nav.bj-three-controls .bj-circle:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.nav.bj-three-controls .bj-circle:not(:disabled):active{transform:scale(.95)}
+@media(max-width:380px){.nav.bj-three-controls{left:calc(12px + env(safe-area-inset-left,0px));right:calc(12px + env(safe-area-inset-right,0px))}}
+</style>
 </head>
 <body>
 <div id="bj-loading" role="status" aria-label="Bluejesus introduction"><img id="bj-intro-gif" width="512" height="512" alt="" aria-hidden="true" hidden></div><noscript><style>#bj-loading{display:none!important}</style></noscript>
@@ -1246,19 +1258,13 @@
 <section class="slide finderslide story-divider" id="end" data-part="appendix"><div class="finder-mid"><span class="act-label">REVIVAL</span><h2>Design for hope.</h2><p>Prepare thoughtfully. Build responsibly. Serve one another.</p></div></section>
 </main>
 
-<button class="downbtn glass" id="downbtn" hidden type="button" aria-label="Scroll down"><svg class="ico-down" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 6 5 5 5-5"/><path d="m7 13 5 5 5-5"/></svg><svg class="ico-next" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
 
-<nav class="nav glass" aria-label="Slides">
-  <div class="jump glass" id="jump" hidden role="dialog" aria-label="Go to slide">
-    <label for="jumpin">Go to slide</label>
-    <div class="jrow"><input id="jumpin" type="number" inputmode="numeric" min="1" placeholder="1–48"><button type="button" id="jumpgo">Go</button></div>
-    <div class="jerr" id="jerr"></div>
-  </div>
-  <button id="tofirst" aria-label="Back to first slide" title="Back to first slide"><svg viewBox="0 0 24 24" data-lucide="rotate-ccw"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+
+<nav class="nav bj-three-controls" aria-label="Slides">
+  <button class="glass bj-circle" id="prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" data-lucide="chevron-left"><path d="m15 18-6-6 6-6" /></svg></button>
+  <button class="glass bj-circle" id="tofirst" type="button" aria-label="Back to first slide" title="Back to first slide"><svg viewBox="0 0 24 24" data-lucide="rotate-ccw"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
   <path d="M3 3v5h5" /></svg></button>
-  <button id="prev" aria-label="Previous slide"><svg viewBox="0 0 24 24" data-lucide="chevron-left"><path d="m15 18-6-6 6-6" /></svg></button>
-  <button class="cnt" id="cnt" aria-label="Go to slide" aria-haspopup="dialog">1 / 48</button>
-  <button id="next" aria-label="Next slide"><svg viewBox="0 0 24 24" data-lucide="chevron-right"><path d="m9 18 6-6-6-6" /></svg></button>
+  <button class="downbtn glass bj-circle" id="downbtn" type="button" aria-label="Scroll down"><svg class="ico-down" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 6 5 5 5-5"/><path d="m7 13 5 5 5-5"/></svg><svg class="ico-next" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
 </nav>
 
 <script>
@@ -1267,7 +1273,7 @@
     var slides=[].slice.call(document.querySelectorAll('.slide'));
     var N=slides.length;
     var $=function(id){return document.getElementById(id)};
-    var cnt=$('cnt'),jump=$('jump'),inp=$('jumpin'),err=$('jerr'),down=$('downbtn');
+    var down=$('downbtn');
     function current(){return Math.max(0,Math.min(N-1,Math.round(deck.scrollLeft/deck.clientWidth)))}
     function go(i){
       i=Math.max(0,Math.min(N-1,i));
@@ -1275,10 +1281,7 @@
     }
     function upd(){
       var c=current();
-      cnt.textContent=(c+1)+' / '+N;
-      $('tofirst').disabled=c===0;
       $('prev').disabled=c===0;
-      $('next').disabled=c===N-1;
       checkDown();
     }
     function remain(){
@@ -1289,9 +1292,9 @@
       var sl=slides[current()]; if(!sl) return;
       var atEnd=remain()<=36;
       var last=current()===N-1;
-      down.hidden=atEnd&&last;
-      down.classList.toggle('is-next', atEnd&&!last);
-      down.setAttribute('aria-label', (atEnd&&!last)?'Next slide':'Scroll down');
+      down.disabled=atEnd&&last;
+      down.classList.toggle('is-next', atEnd);
+      down.setAttribute('aria-label',atEnd?(last?'End of presentation':'Next slide'):'Scroll down');
     }
     down.addEventListener('click',function(e){
       e.stopPropagation();
@@ -1319,30 +1322,9 @@
       },{passive:true});
       deck.addEventListener('touchcancel',function(){if(active&&mode==='x'){reset();go(startIndex)}else reset()},{passive:true});
     })();
-    function doJump(){
-      var v=parseInt(inp.value,10);
-      if(!v||v<1||v>N){err.textContent='Enter a number from 1 to '+N+'.';return;}
-      jump.hidden=true; go(v-1);
-    }
-    cnt.addEventListener('click',function(e){
-      e.stopPropagation();
-      if(!jump.hidden){jump.hidden=true;return;}
-      jump.hidden=false; err.textContent=''; inp.max=N; inp.placeholder='1–'+N; inp.value='';
-      setTimeout(function(){inp.focus()},30);
-    });
-    $('jumpgo').addEventListener('click',doJump);
-    inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();doJump()}e.stopPropagation()});
-    jump.addEventListener('click',function(e){e.stopPropagation()});
-    document.addEventListener('click',function(){jump.hidden=true});
-
-
     function placeNav(){
-  var nv=document.querySelector('.nav'),btn=document.getElementById('downbtn'); if(!nv) return;
-  var navTop=nv.getBoundingClientRect().top;
-  var bottom=Math.max(0,Math.round(window.innerHeight-navTop+12));
-  document.documentElement.style.setProperty('--bj-arrow-bottom',bottom+'px');
-  var clear=bottom+(btn?btn.offsetHeight:60)+12;
-  document.documentElement.style.setProperty('--nav-clear',clear+'px');
+  var nv=document.querySelector('.nav'); if(!nv) return;
+  document.documentElement.style.setProperty('--nav-clear',Math.round(window.innerHeight-nv.getBoundingClientRect().top+14)+'px');
 }
 placeNav(); window.addEventListener('resize',placeNav); window.addEventListener('load',placeNav);
 function placeTop(){
@@ -1357,11 +1339,10 @@ function placeEnd(){
       st.style.setProperty('--end-bot',Math.round(window.innerHeight-nv.top+gap)+'px');
     }
     placeEnd(); window.addEventListener('resize',placeEnd); window.addEventListener('load',placeEnd);
-    $('tofirst').addEventListener('click',function(){go(0)});
+    $('tofirst').addEventListener('click',function(){slides.forEach(function(sl){sl.scrollTop=0});go(0);checkDown()});
     $('prev').addEventListener('click',function(){go(current()-1)});
-    $('next').addEventListener('click',function(){go(current()+1)});
     document.addEventListener('keydown',function(e){
-      if(!jump.hidden&&e.key==='Escape'){jump.hidden=true;return}
+      if(e.target&&e.target.closest&&e.target.closest('button,a,input,textarea,select,summary,video,[contenteditable=true]'))return;
       if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();go(current()+1)}
       if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(current()-1)}
       if(e.key==='Home'){e.preventDefault();go(0)}
