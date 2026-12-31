@@ -617,7 +617,7 @@ function pdf(d) {
 }
 
 // The signing page (#letter). The words and the PDF come from the letter part above.
-const API = ['https://kinsppl-server.kinsppl.workers.dev/letter', 'https://data.kinsppl.workers.dev/letter'], PREVIEW = location.hostname === 'htmlpreview.github.io';
+const API = ['https://jaywhynot-server.kinsppl.workers.dev/letter', 'https://data.kinsppl.workers.dev/letter'], PREVIEW = location.hostname === 'htmlpreview.github.io';
 const $ = s => document.querySelector(s), sheet = $('#sign-sheet'), calm = matchMedia('(prefers-reduced-motion: reduce)'), form = $('#letter-form'), pad = $('#pad'), pen = pad.getContext('2d'), note = $('#letter-note');
 let price = 279, step = 1, strokes = [], typed = false, file = null;
 const show = () => {
@@ -702,4 +702,4 @@ $('#get-pdf').onclick = () => { const a = document.createElement('a'); a.href = 
 }
 </script><script>(() => { const b = document.getElementById('count-me'), n = document.getElementById('count-note'), t = b.querySelector('span') || b; let off = false;
 const show = () => { try { off = !!localStorage.getItem('visit_off'); } catch { b.hidden = true; } t.textContent = off ? 'Count my visits' : 'Stop counting my visits'; n.textContent = off ? 'Your visits are not counted in this browser.' : ''; };
-b.onclick = () => { try { if (off) localStorage.removeItem('visit_off'); else { localStorage.setItem('visit_off', '1'); localStorage.removeItem('visit_bluejesus'); } } catch {} show(); if (!off) n.textContent = 'Your visits are counted again.'; }; show(); })();</script><script src="https://kinsppl-server.kinsppl.workers.dev/v.js" data-site="bluejesus" defer></script></body></html>
+b.onclick = () => { try { if (off) localStorage.removeItem('visit_off'); else { localStorage.setItem('visit_off', '1'); localStorage.removeItem('visit_bluejesus'); } } catch {} show(); if (!off) n.textContent = 'Your visits are counted again.'; }; show(); })();</script><script src="https://jaywhynot-server.kinsppl.workers.dev/v.js" data-site="bluejesus" defer></script></body></html>
